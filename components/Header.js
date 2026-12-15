@@ -2,20 +2,19 @@
 
 import Link from 'next/link';
 import { useCart } from './CartProvider';
-import { FREE_SHIPPING_FROM, formatPrice } from '../lib/data';
+import { FREE_SHIPPING_FROM } from '../lib/data';
+import { useLanguage } from '../lib/i18n';
 
 export default function Header() {
   const { count, items, subtotal, drawerOpen, setDrawerOpen, updateQuantity, removeItem } =
     useCart();
+  const { lang, setLang, t, price } = useLanguage();
   const missing = Math.max(0, FREE_SHIPPING_FROM - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100);
 
   return (
     <>
-      <div className="announcement">
-        Livraison partout au Maroc ✦ Paiement à la livraison ✦ Livraison
-        gratuite dès {FREE_SHIPPING_FROM} DH
-      </div>
+      <div className="announcement">{t.announcement}</div>
       <header className="header">
         <Link href="/" className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -25,30 +24,38 @@ export default function Header() {
             <small>Maison de nuit</small>
           </span>
         </Link>
-        <button className="cart-button" onClick={() => setDrawerOpen(true)}>
-          Panier
-          {count > 0 && <span className="cart-badge">{count}</span>}
-        </button>
+        <div className="header-actions">
+          <button
+            className="lang-button"
+            onClick={() => setLang(lang === 'ar' ? 'fr' : 'ar')}
+          >
+            {lang === 'ar' ? 'Français' : 'العربية'}
+          </button>
+          <button className="cart-button" onClick={() => setDrawerOpen(true)}>
+            {t.cart}
+            {count > 0 && <span className="cart-badge">{count}</span>}
+          </button>
+        </div>
       </header>
 
       {drawerOpen && (
         <div className="drawer-overlay" onClick={() => setDrawerOpen(false)}>
           <aside className="drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
-              <h2>Votre panier ({count})</h2>
+              <h2>{t.yourCart} ({count})</h2>
               <button onClick={() => setDrawerOpen(false)} aria-label="Fermer">
                 ×
               </button>
             </div>
 
             {items.length === 0 ? (
-              <p className="muted">Votre panier est vide.</p>
+              <p className="muted">{t.emptyCart}</p>
             ) : (
               <>
                 <div className="free-shipping">
                   {missing > 0
-                    ? `Plus que ${formatPrice(missing)} pour la livraison gratuite`
-                    : 'Livraison gratuite débloquée'}
+                    ? t.freeShippingMissing(price(missing))
+                    : t.freeShippingUnlocked}
                   <div className="progress">
                     <span style={{ width: `${progress}%` }} />
                   </div>
@@ -60,7 +67,7 @@ export default function Header() {
                       <img src={item.image} alt={item.name} />
                       <div>
                         <strong>{item.name}</strong>
-                        <span className="muted">Taille {item.size}</span>
+                        <span className="muted">{t.size} {item.size}</span>
                         <div className="qty">
                           <button onClick={() => updateQuantity(item.key, item.quantity - 1)}>−</button>
                           <span>{item.quantity}</span>
@@ -68,31 +75,31 @@ export default function Header() {
                         </div>
                       </div>
                       <div className="cart-line-end">
-                        <strong>{formatPrice(item.price * item.quantity)}</strong>
+                        <strong>{price(item.price * item.quantity)}</strong>
                         <button className="link-button" onClick={() => removeItem(item.key)}>
-                          Retirer
+                          {t.remove}
                         </button>
                       </div>
                     </li>
                   ))}
                 </ul>
                 <div className="drawer-total">
-                  <span>Sous-total</span>
-                  <strong>{formatPrice(subtotal)}</strong>
+                  <span>{t.subtotal}</span>
+                  <strong>{price(subtotal)}</strong>
                 </div>
                 <Link
                   href="/commande/"
                   className="button primary full"
                   onClick={() => setDrawerOpen(false)}
                 >
-                  Commander — paiement à la livraison
+                  {t.orderCod}
                 </Link>
                 <Link
                   href="/panier/"
                   className="button ghost full"
                   onClick={() => setDrawerOpen(false)}
                 >
-                  Voir le panier
+                  {t.viewCart}
                 </Link>
               </>
             )}

@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { formatPrice } from '../../lib/data';
+import { useLanguage } from '../../lib/i18n';
 
 export default function ThankYouPage() {
   const [order, setOrder] = useState(null);
+  const { t, price } = useLanguage();
 
   useEffect(() => {
     try {
@@ -17,16 +18,16 @@ export default function ThankYouPage() {
 
   return (
     <main className="container" style={{ textAlign: 'center' }}>
-      <h1 className="page-title">Merci !</h1>
-      <p>Votre commande est bien reçue. Nous vous appellerons pour la confirmer.</p>
+      <h1 className="page-title">{t.thanks}</h1>
+      <p>{t.orderReceived}</p>
       {order && (
         <p className="muted">
-          Référence {order.id} · Total à payer à la livraison :{' '}
-          <strong>{formatPrice(order.total)}</strong>
+          {t.reference} {order.id} · {t.totalCod} :{' '}
+          <strong>{price(order.total)}</strong>
         </p>
       )}
       <Link href="/" className="button primary">
-        Continuer mes achats
+        {t.continueShopping}
       </Link>
     </main>
   );

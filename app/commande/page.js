@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../components/CartProvider';
-import { FREE_SHIPPING_FROM, cities, formatPrice } from '../../lib/data';
+import { FREE_SHIPPING_FROM, cities } from '../../lib/data';
+import { useLanguage } from '../../lib/i18n';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCart();
+  const { t, cityName, price } = useLanguage();
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -48,26 +50,26 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <main className="container">
-        <h1 className="page-title">Finaliser la commande</h1>
-        <p className="muted">Votre panier est vide.</p>
-        <Link href="/" className="button primary">Voir la boutique</Link>
+        <h1 className="page-title">{t.finalize}</h1>
+        <p className="muted">{t.emptyCart}</p>
+        <Link href="/" className="button primary">{t.seeShop}</Link>
       </main>
     );
   }
 
   return (
     <main className="container">
-      <h1 className="page-title">Finaliser la commande</h1>
-      <p className="muted">Vous payez à la réception de votre colis.</p>
+      <h1 className="page-title">{t.finalize}</h1>
+      <p className="muted">{t.payOnReceipt}</p>
 
       <div className="checkout-layout">
         <form className="card" onSubmit={submit}>
           <label className="field">
-            Nom complet *
+            {t.fullName}
             <input required value={form.name} onChange={update('name')} />
           </label>
           <label className="field">
-            Téléphone *
+            {t.phone}
             <input
               required
               inputMode="tel"
@@ -78,59 +80,59 @@ export default function CheckoutPage() {
             />
           </label>
           <label className="field">
-            Ville *
+            {t.city}
             <select required value={form.city} onChange={update('city')}>
-              <option value="">Choisissez votre ville</option>
+              <option value="">{t.chooseCity}</option>
               {cities.map((city) => (
                 <option key={city.name} value={city.name}>
-                  {city.name} — livraison {city.fee} DH
+                  {cityName(city.name)} — {t.deliveryFee(city.fee)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
-            Adresse *
+            {t.address}
             <input required value={form.address} onChange={update('address')} />
           </label>
           <label className="field">
-            Remarque (facultatif)
+            {t.note}
             <textarea rows="3" value={form.note} onChange={update('note')} />
           </label>
           <button className="button primary full" type="submit">
-            Confirmer la commande
+            {t.confirmOrder}
           </button>
         </form>
 
         <aside className="card">
-          <h2>Résumé</h2>
+          <h2>{t.summary}</h2>
           {items.map((item) => (
             <div className="summary-line" key={item.key}>
               <span>
                 {item.name} · {item.size} × {item.quantity}
               </span>
-              <strong>{formatPrice(item.price * item.quantity)}</strong>
+              <strong>{price(item.price * item.quantity)}</strong>
             </div>
           ))}
           <div className="summary-line">
-            <span>Sous-total</span>
-            <span>{formatPrice(subtotal)}</span>
+            <span>{t.subtotal}</span>
+            <span>{price(subtotal)}</span>
           </div>
           <div className="summary-line">
-            <span>Livraison</span>
+            <span>{t.delivery}</span>
             <span>
               {delivery === null
-                ? 'Choisissez votre ville'
+                ? t.chooseCity
                 : delivery === 0
-                  ? 'Offerte'
-                  : formatPrice(delivery)}
+                  ? t.free
+                  : price(delivery)}
             </span>
           </div>
           <div className="summary-line summary-total">
-            <span>Total à payer à la livraison</span>
-            <span>{formatPrice(total)}</span>
+            <span>{t.totalCod}</span>
+            <span>{price(total)}</span>
           </div>
           <p className="muted">
-            Livraison à partir de 15 DH · offerte dès {FREE_SHIPPING_FROM} DH.
+            {t.deliveryNote}
           </p>
         </aside>
       </div>

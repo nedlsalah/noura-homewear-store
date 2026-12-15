@@ -3,16 +3,21 @@
 import { useMemo, useState } from 'react';
 import ProductCard from '../components/ProductCard';
 import { categories, products } from '../lib/data';
+import { useLanguage, productTextAr } from '../lib/i18n';
 
 export default function HomePage() {
   const [category, setCategory] = useState('tout');
   const [query, setQuery] = useState('');
+  const { t, categoryName } = useLanguage();
 
   const visible = useMemo(
     () =>
       products.filter((p) => {
         const inCategory = category === 'tout' || p.category === category;
-        const inSearch = p.name.toLowerCase().includes(query.toLowerCase());
+        const q = query.toLowerCase();
+        const inSearch =
+          p.name.toLowerCase().includes(q) ||
+          (productTextAr[p.slug]?.[0] || '').includes(query);
         return inCategory && inSearch;
       }),
     [category, query]
@@ -26,13 +31,13 @@ export default function HomePage() {
   return (
     <main className="container">
       <section className="hero">
-        <h1>Notre boutique</h1>
-        <p>{products.length} pièces · paiement à la livraison</p>
+        <h1>{t.shopTitle}</h1>
+        <p>{t.piecesCod(products.length)}</p>
       </section>
 
       <input
         className="search"
-        placeholder="Rechercher un produit…"
+        placeholder={t.searchPlaceholder}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -44,14 +49,14 @@ export default function HomePage() {
             className={category === c.id ? 'pill-button active' : 'pill-button'}
             onClick={() => setCategory(c.id)}
           >
-            {c.label} <span>{countFor(c.id)}</span>
+            {categoryName(c)} <span>{countFor(c.id)}</span>
           </button>
         ))}
       </div>
 
       {visible.length === 0 ? (
         <p className="muted" style={{ textAlign: 'center' }}>
-          Aucun produit trouvé.
+          {t.noProducts}
         </p>
       ) : (
         <div className="grid">
